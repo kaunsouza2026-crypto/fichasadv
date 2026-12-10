@@ -1,471 +1,631 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Formatador de Fichas, Filtro por Faixa de Idade e ZIP</title>
-    <!-- Importa a biblioteca JSZip para criar arquivos .zip direto no navegador -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <style>
-        :root {
-            --primary: #2c3e50;
-            --accent: #2980b9;
-            --bg: #f4f7f6;
-            --card-bg: #ffffff;
-            --text: #333333;
-            --border: #dcdde1;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg);
-            color: var(--text);
-            margin: 0;
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-        }
-
-        header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        header h1 {
-            color: var(--primary);
-            margin-bottom: 5px;
-        }
-
-        header p {
-            color: #666;
-        }
-
-        .card {
-            background: var(--card-bg);
-            padding: 25px;
-            border-radius: 10px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-            margin-bottom: 20px;
-        }
-
-        label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 8px;
-            color: var(--primary);
-        }
-
-        textarea {
-            width: 100%;
-            height: 180px;
-            padding: 12px;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            font-family: monospace;
-            font-size: 14px;
-            resize: vertical;
-            box-sizing: border-box;
-            margin-bottom: 15px;
-        }
-
-        textarea:focus {
-            outline: none;
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(41, 128, 185, 0.1);
-        }
-
-        .filter-group {
-            display: flex;
-            gap: 15px;
-            margin-bottom: 20px;
-            background: #fafbfc;
-            padding: 15px;
-            border-radius: 6px;
-            border: 1px solid var(--border);
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .filter-group div {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex: 1;
-            min-width: 200px;
-        }
-
-        .filter-group input[type="number"] {
-            padding: 8px 12px;
-            border-radius: 4px;
-            border: 1px solid var(--border);
-            font-size: 14px;
-            background: white;
-            width: 80px;
-        }
-
-        .btn-group {
-            display: flex;
-            gap: 10px;
-        }
-
-        .btn {
-            background-color: var(--accent);
-            color: white;
-            border: none;
-            padding: 12px 20px;
-            font-size: 16px;
-            font-weight: bold;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: background 0.2s;
-            flex: 1;
-            text-align: center;
-        }
-
-        .btn:hover {
-            background-color: #2471a3;
-        }
-
-        .btn-success {
-            background-color: #27ae60;
-        }
-
-        .btn-success:hover {
-            background-color: #219653;
-        }
-
-        .output-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 15px;
-        }
-
-        .ficha-box {
-            background: #fafbfc;
-            border: 1px solid var(--border);
-            border-left: 5px solid var(--accent);
-            padding: 20px;
-            border-radius: 6px;
-            margin-bottom: 20px;
-            white-space: pre-wrap;
-            font-family: monospace;
-            font-size: 14px;
-            line-height: 1.5;
-        }
-
-        .btn-copy {
-            background-color: #27ae60;
-            color: white;
-            border: none;
-            padding: 6px 12px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 12px;
-        }
-
-        .btn-copy:hover {
-            background-color: #219653;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerador de Mensagens - Lote JURITEAM</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #0f172a;
+    color: #e2e8f0;
+    min-height: 100vh;
+    padding: 24px;
+  }
+  h1 { font-size: 22px; margin-bottom: 4px; color: #38bdf8; }
+  .subtitle { font-size: 13px; color: #94a3b8; margin-bottom: 16px; }
+  .topbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; max-width: 1500px; margin-left: auto; margin-right: auto; }
+  .container { display: grid; grid-template-columns: 5fr 7fr; gap: 20px; max-width: 1500px; margin: 0 auto; }
+  @media (max-width: 950px) { .container { grid-template-columns: 1fr; } }
+  .card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 18px;
+  }
+  .card h2 { font-size: 15px; margin-bottom: 12px; color: #f1f5f9; }
+  textarea {
+    width: 100%;
+    min-height: 70vh;
+    background: #0f172a;
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 12px;
+    font-family: Consolas, monospace;
+    resize: vertical;
+  }
+  textarea:focus { outline: 2px solid #38bdf8; }
+  .btn {
+    background: #0ea5e9;
+    color: #0f172a;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn:hover { background: #38bdf8; }
+  .btn.green { background: #22c55e; }
+  .btn.green:hover { background: #4ade80; }
+  .btn.gray { background: #475569; color: #e2e8f0; }
+  .btn.gray:hover { background: #64748b; }
+  .filtro {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 13px;
+    color: #cbd5e1;
+  }
+  .filtro input[type="number"] {
+    width: 64px;
+    background: #0f172a;
+    padding: 5px 8px;
+    text-align: center;
+  }
+  .filtro .chk { display: flex; align-items: center; gap: 6px; cursor: pointer; text-transform: none; letter-spacing: 0; font-size: 13px; color: #e2e8f0; }
+  .filtro input[type="checkbox"] { width: 16px; height: 16px; accent-color: #0ea5e9; }
+  .btn.copy { background: #22c55e; font-size: 12px; padding: 6px 14px; }
+  .btn.copy:hover { background: #4ade80; }
+  .stats { font-size: 13px; color: #94a3b8; margin-bottom: 12px; }
+  .stats b { color: #38bdf8; }
+  details.proc {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  details.proc summary {
+    cursor: pointer;
+    padding: 12px 14px;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+  }
+  details.proc summary::-webkit-details-marker { display: none; }
+  details.proc summary:hover { background: #1e293b; }
+  .badge {
+    background: #0ea5e9;
+    color: #0f172a;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 8px;
+    min-width: 28px;
+    text-align: center;
+  }
+  .badge.proc { background: #334155; color: #38bdf8; font-family: Consolas, monospace; }
+  .badge.val { background: #14532d; color: #4ade80; }
+  .nome { font-weight: 700; color: #f1f5f9; }
+  .sub { width: 100%; font-size: 12px; color: #94a3b8; padding-left: 36px; }
+  .body { padding: 0 14px 14px; border-top: 1px dashed #334155; padding-top: 12px; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  @media (max-width: 700px) { .fields { grid-template-columns: 1fr; } }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  label { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: #94a3b8; }
+  input, select {
+    background: #1e293b;
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  input:focus, select:focus { outline: 2px solid #38bdf8; }
+  .msg-box { margin-top: 10px; }
+  .msg-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .msg-head span { font-size: 13px; font-weight: 600; color: #38bdf8; }
+  .msg {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 14px;
+    font-size: 14px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .info { font-size: 12px; color: #94a3b8; margin-bottom: 8px; line-height: 1.7; }
+  .info b { color: #38bdf8; }
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: #22c55e;
+    color: #0f172a;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: .3s;
+    pointer-events: none;
+    z-index: 99;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .vazio { color: #64748b; font-size: 14px; padding: 20px; text-align: center; }
+</style>
 </head>
 <body>
+<h1>⚖️ Gerador de Mensagens — Lote JURITEAM</h1>
+<p class="subtitle">Cole o relatório inteiro (vários processos). Ele separa ficha por ficha, gera as mensagens e exporta tudo em ZIP com um arquivo por processo.</p>
 
-<div class="container">
-    <header>
-        <h1>Formatador de Fichas & Filtro por Faixa de Idade</h1>
-        <p>Defina a faixa de idade, exija telefone válido e gere as fichas com o advogado correto do processo.</p>
-    </header>
-
-    <div class="card">
-        <label for="txtInput">Cole o conteúdo do TXT aqui:</label>
-        <textarea id="txtInput" placeholder="Cole suas fichas aqui..."></textarea>
-
-        <div class="filter-group">
-            <div>
-                <label for="idadeMin" style="margin:0;">Idade Mínima:</label>
-                <input type="number" id="idadeMin" placeholder="Ex: 40" value="">
-            </div>
-            <div>
-                <label for="idadeMax" style="margin:0;">Idade Máxima:</label>
-                <input type="number" id="idadeMax" placeholder="Ex: 80" value="">
-            </div>
-            <span style="font-size: 13px; color: #666; width: 100%;">* Deixe em branco se não quiser limitar a idade. Exige telefone válido.</span>
-        </div>
-
-        <div class="btn-group">
-            <button class="btn" onclick="formatarFichas()">Visualizar Fichas</button>
-            <button class="btn btn-success" onclick="gerarEBaixarZip()">Baixar em ZIP (.zip)</button>
-        </div>
-    </div>
-
-    <div class="card" id="resultadoCard" style="display: none;">
-        <div class="output-header">
-            <h3 style="margin:0; color: var(--primary);">Fichas Filtradas e Formatadas</h3>
-        </div>
-        <div id="resultadoContainer"></div>
-    </div>
+<div class="topbar">
+  <button class="btn" onclick="gerar()">⚡ Separar e Gerar</button>
+  <button class="btn green" onclick="baixarZip()">📦 Baixar ZIP (um arquivo por processo)</button>
+  <span class="filtro">
+    <label class="chk"><input type="checkbox" id="filtroIdade" onchange="render()"> Filtrar por idade</label>
+    <label>Idade</label>
+    <input type="number" id="idadeMin" value="40" min="0" max="130" oninput="render()">
+    <label>a</label>
+    <input type="number" id="idadeMax" value="100" min="0" max="130" oninput="render()">
+  </span>
+  <button class="btn gray" onclick="abrirTodos(true)">➕ Abrir todos</button>
+  <button class="btn gray" onclick="abrirTodos(false)">➖ Fechar todos</button>
+  <button class="btn gray" onclick="limpar()">🗑️ Limpar</button>
 </div>
 
+<div class="container">
+  <div class="card">
+    <h2>📋 Relatório de Extração (cole tudo aqui)</h2>
+    <textarea id="ficha" placeholder="Cole aqui o relatório completo com todos os processos...
+
+=========================================
+RELATÓRIO DE EXTRAÇÃO - JURITEAM
+=========================================
+
+⚖️ PROCESSO: 0000176-06.2018.8.26.0177
+📝 CAPA: Cumprimento de sentença
+🎯 RÉU: EMPRESA XYZ LTDA
+...
+-----------------------------------------
+⚖️ PROCESSO: 0001361-29.2019.8.26.0053
+..."></textarea>
+  </div>
+
+  <div class="card">
+    <h2>📨 Mensagens Geradas</h2>
+    <div class="stats" id="stats">Nenhum processo carregado ainda.</div>
+    <div id="lista"><div class="vazio">Cole o relatório e clique em ⚡ Separar e Gerar.</div></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copiado!</div>
+
 <script>
-    function processarTexto(texto) {
-        const minInput = document.getElementById('idadeMin').value.trim();
-        const maxInput = document.getElementById('idadeMax').value.trim();
-        
-        const idadeMin = minInput !== '' ? parseInt(minInput) : null;
-        const idadeMax = maxInput !== '' ? parseInt(maxInput) : null;
+const $ = id => document.getElementById(id);
+let processos = [];
 
-        const blocos = texto.split(/(?=PROCESSO:\s)/i).filter(b => b.trim().length > 0);
-        let fichasProcessadas = [];
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 
-        blocos.forEach((bloco) => {
-            const linhas = bloco.trim().split('\n');
-            let numProcesso = '';
-            let valorCausa = 'R$ 0,00';
-            let assuntoNatureza = 'Sem informação';
-            let parteContraria = 'Sem informação';
-            let nomeAdvogado = 'Dr. Marcelo Klibis'; // Padrão caso não encontre
+function limpar() {
+  $('ficha').value = '';
+  processos = [];
+  $('stats').textContent = 'Nenhum processo carregado ainda.';
+  $('lista').innerHTML = '<div class="vazio">Cole o relatório e clique em ⚡ Separar e Gerar.</div>';
+}
 
-            let requerentes = [];
-            let reqAtual = null;
-            let lendoPoloAtivo = false;
-            let lendoPoloPassivo = false;
+function separar(texto) {
+  const idx = [];
+  const re = /⚖️\s*PROCESSO:/g;
+  let m;
+  while ((m = re.exec(texto)) !== null) idx.push(m.index);
+  if (idx.length === 0) return [];
+  return idx.map((i, k) => texto.slice(i, k + 1 < idx.length ? idx[k + 1] : texto.length).trim());
+}
 
-            linhas.forEach(linha => {
-                if (linha.startsWith('PROCESSO:')) {
-                    numProcesso = linha.replace('PROCESSO:', '').trim();
-                }
-                // Captura o advogado do processo
-                if (linha.includes('Advogado:')) {
-                    let advLido = linha.replace(/⚖️|Advogado:/g, '').trim();
-                    if (advLido) {
-                        nomeAdvogado = `Dr(a). *${advLido}*`;
-                    }
-                }
-                if (linha.includes('Requerente (Polo Ativo):')) {
-                    lendoPoloAtivo = true;
-                    lendoPoloPassivo = false;
-                    return;
-                }
-                if (linha.includes('Requerido (Polo Passivo):')) {
-                    if (reqAtual) { requerentes.push(reqAtual); reqAtual = null; }
-                    lendoPoloAtivo = false;
-                    lendoPoloPassivo = true;
-                    return;
-                }
-                if (linha.includes('Dados da Ação:')) {
-                    if (reqAtual) { requerentes.push(reqAtual); reqAtual = null; }
-                    lendoPoloAtivo = false;
-                    lendoPoloPassivo = false;
-                    return;
-                }
+function extrair(texto, regex) {
+  const m = texto.match(regex);
+  return m ? m[1].trim() : '';
+}
 
-                if (lendoPoloAtivo) {
-                    if (linha.includes('Nome:')) {
-                        if (reqAtual) { requerentes.push(reqAtual); }
-                        reqAtual = { nome: linha.split('Nome:')[1].trim(), doc: '', renda: '', idade: '', telefones: '' };
-                    } else if (reqAtual && linha.includes('Doc.:')) {
-                        reqAtual.doc = linha.split('Doc.:')[1].trim();
-                    } else if (reqAtual && linha.includes('RENDA:')) {
-                        const partes = linha.split('|');
-                        partes.forEach(p => {
-                            if (p.includes('RENDA:')) reqAtual.renda = p.replace('RENDA:', '').trim();
-                            if (p.includes('IDADE:')) reqAtual.idade = p.replace('IDADE:', '').trim();
-                            if (p.includes('SCORE:')) reqAtual.score = p.replace('SCORE:', '').trim();
-                        });
-                    } else if (reqAtual && linha.includes('Telefones:')) {
-                        reqAtual.telefones = linha.split('Telefones:')[1].trim();
-                    }
-                }
+function analisar(texto) {
+  const d = {};
+  d.processo = extrair(texto, /PROCESSO:\s*([\d.\-]{10,})/i);
+  d.capa = extrair(texto, /CAPA:\s*(.+)/i);
+  d.classe = extrair(texto, /CLASSE:\s*(.+)/i);
+  d.assunto = extrair(texto, /ASSUNTO:\s*(.+)/i);
+  d.reu = extrair(texto, /R[ÉE]U:\s*(.+)/i);
+  d.potencial = extrair(texto, /POTENCIAL DO LEAD:\s*(.+)/i);
+  d.status = extrair(texto, /STATUS:\s*([^|\n]+)/i).replace(/\s+/g, ' ');
+  d.valor = extrair(texto, /VALOR DA CAUSA:\s*R\$\s*([\d.,]+)/i);
+  d.distribuido = extrair(texto, /DISTRIBU[ÍI]DO EM:\s*([\d\-]+)/i);
+  d.nome = extrair(texto, /AUTOR REAL:?[\s\n]*▶?\s*([^\n(]+)/i)
+        || extrair(texto, /^\s*NOME:\s*(.+)$/im);
+  d.cpf = extrair(texto, /CPF:\s*([\d.\-]+)/i) || extrair(texto, /DOC:\s*([\d.\-]+)/i);
+  d.nascimento = extrair(texto, /Nascimento:\s*(.+)/i);
+  d.renda = extrair(texto, /Renda Presumida:\s*(.+)/i) || extrair(texto, /RENDA:\s*(.+)/i);
+  d.endereco = extrair(texto, /Endere[çc]o:\s*(.+)/i);
+  d.email = extrair(texto, /E-mail:\s*(.+)/i);
+  d.advogados = extrair(texto, /ADVOGADOS:\s*(.+)/i);
+  d.movData = extrair(texto, /ÚLTIMA MOVIMENTAÇÃO \(([^)]+)\)/i);
+  d.mov = extrair(texto, /ÚLTIMA MOVIMENTAÇÃO[^:]*:\s*\n?\s*(.+)/i);
+  const fones = [...texto.matchAll(/(?:✅|☎️)\s*([\d()\s\-]{8,})/g)].map(x => x[1].trim());
+  if (!fones.length) {
+    const n = extrair(texto, /NÚMEROS:\s*(.+)/i);
+    if (n) fones.push(n);
+  }
+  d.fones = fones;
+  return d;
+}
 
-                if (linha.includes('Natureza:')) {
-                    assuntoNatureza = linha.replace(/⚖️|Natureza:/g, '').trim();
-                }
-                if (linha.includes('Valor da Causa:')) {
-                    valorCausa = linha.replace(/💰|Valor da Causa:/g, '').trim();
-                }
-                if (lendoPoloPassivo && linha.includes('Nome:')) {
-                    parteContraria = linha.split('Nome:')[1].trim();
-                }
-            });
+function gerar() {
+  const texto = $('ficha').value;
+  const blocos = separar(texto);
+  if (!blocos.length) {
+    processos = [];
+    $('stats').textContent = 'Nenhum processo encontrado. Cole o relatório com ⚖️ PROCESSO:.';
+    $('lista').innerHTML = '<div class="vazio">Nada para gerar.</div>';
+    return;
+  }
+  processos = blocos.map(b => {
+    const d = analisar(b);
+    return {
+      d,
+      valor: d.valor ? 'R$ ' + d.valor : '',
+      noticia: 'decisão favorável',
+      advogado: (d.advogados || '').split('|')[0].trim()
+    };
+  });
+  render();
+}
 
-            if (reqAtual) { requerentes.push(reqAtual); }
+function montarMsgs(p) {
+  const d = p.d;
+  const nome = (d.nome || '').trim() || '[NOME DO CLIENTE]';
+  const processo = d.processo || '[PROCESSO]';
+  const assunto = d.classe || d.assunto || d.capa || '[ASSUNTO]';
+  const reu = (d.reu || '').trim() || '[PARTE CONTRÁRIA]';
+  const valor = (p.valor || '').trim() || '[VALOR]';
+  const advogado = (p.advogado || '').trim() || '[ADVOGADO]';
+  const m1 = `Prezado Sr(a). *${nome}*,
 
-            // 1. REQUISITO: Precisa ter telefone válido
-            let temTelefone = requerentes.some(r => r.telefones && r.telefones.trim() !== '' && r.telefones.trim() !== 'N/A');
-            if (!temTelefone) return;
+Venho, por meio deste, compartilhar uma excelente notícia referente ao processo nº *${processo}*.
 
-            // 2. REQUISITO: Filtro por Faixa de Idade
-            let idadeStr = requerentes[0].idade || '0';
-            let matchIdade = idadeStr.match(/\d+/);
-            let idadeNum = matchIdade ? parseInt(matchIdade[0]) : 0;
+* *Assunto*: ${assunto}
+* *Parte contrária*: ${reu}
 
-            if (idadeMin !== null && idadeNum < idadeMin) return;
-            if (idadeMax !== null && idadeNum > idadeMax) return;
-
-            let topoRequerentes = '';
-            requerentes.forEach(r => {
-                let docFormatado = r.doc;
-                let numerosLimpos = r.doc.replace(/\D/g, '');
-                if (numerosLimpos.length === 11) {
-                    docFormatado = numerosLimpos.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
-                } else if (numerosLimpos.length === 14) {
-                    docFormatado = numerosLimpos.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, "$1.$2.$3/$4-$5");
-                }
-
-                let telefonesFormatados = r.telefones ? r.telefones.split(', ').join(' | ') : 'N/A';
-
-                topoRequerentes += 
-`DOC: ${docFormatado || 'N/A'}
-RENDA: ${r.renda || 'R$ 0,00'}
-IDADE: ${r.idade || 'N/A'}
-NÚMEROS: ${telefonesFormatados}
-NOME: ${r.nome}
--------------------------------------
-`;
-            });
-
-            let nomesStr = requerentes.map(r => r.nome).join(', ');
-            let ultimoVirgula = nomesStr.lastIndexOf(',');
-            if (ultimoVirgula !== -1) {
-                nomesStr = nomesStr.substring(0, ultimoVirgula) + ' e' + nomesStr.substring(ultimoVirgula + 1);
-            }
-
-            let fichaFormatada = 
-`${topoRequerentes.trim()}
-Prezado Sr(a). *${nomesStr}*,
-
-Venho, por meio deste, compartilhar uma excelente notícia referente ao processo nº *${numProcesso}*.
-
-* *Assunto*: ${assuntoNatureza}
-* *Parte contrária*: ${parteContraria}
-
-O juiz proferiu *decisão favorável* ao(à) senhor(a), ou seja, a *causa foi ganha*, com autorização para liberação do valor de *${valorCausa}*.
+O juiz proferiu *${p.noticia}* ao(à) senhor(a), ou seja, a *causa foi ganha*, com autorização para liberação do valor de *${valor}*.
 
 Essa conquista representa o resultado de um trabalho realizado com seriedade, compromisso e dedicação em todas as etapas do processo.
 
 Permaneço à disposição para quaisquer esclarecimentos.
 
 Atenciosamente,
-${nomeAdvogado}
+Dr(a). *${advogado}*`;
+  const m2 = `Prezado Sr(a). *${nome}*, tudo bem com o senhor(a)?
 
-=====================================
-
-Prezado Sr(a). *${nomesStr}*, tudo bem com o senhor(a)?
-
-Venho, por meio deste, compartilhar uma excelente notícia referente ao processo nº *${numProcesso}*.
+Venho, por meio deste, compartilhar uma excelente notícia referente ao processo nº *${processo}*.
 
 Atenciosamente,
-${nomeAdvogado}`;
+Dr(a). *${advogado}*`;
+  return { m1, m2 };
+}
 
-            let docPrincipalLimpo = requerentes[0].doc.replace(/\D/g, '');
-            if (!docPrincipalLimpo) docPrincipalLimpo = 'geral_' + Math.floor(Math.random() * 10000);
-            let nomeArquivo = `MSG_${docPrincipalLimpo}.txt`;
+function idadeDe(nasc) {
+  const m = String(nasc || '').match(/(\d{2})\/(\d{2})\/(\d{4})/);
+  if (!m) return null;
+  const hoje = new Date();
+  let idade = hoje.getFullYear() - +m[3];
+  const dif = (hoje.getMonth() + 1 - +m[2]) * 100 + (hoje.getDate() - +m[1]);
+  if (dif < 0) idade--;
+  return idade;
+}
 
-            fichasProcessadas.push({
-                nomeCliente: requerentes[0].nome,
-                nomeArquivo: nomeArquivo,
-                conteudo: fichaFormatada
-            });
-        });
+function visiveis() {
+  const lista = processos.map((p, i) => ({ p, i }));
+  if (!$('filtroIdade').checked) return lista;
+  const min = parseInt($('idadeMin').value, 10);
+  const max = parseInt($('idadeMax').value, 10);
+  return lista.filter(({ p }) => {
+    const a = idadeDe(p.d.nascimento);
+    if (a === null) return false;
+    if (!isNaN(min) && a < min) return false;
+    if (!isNaN(max) && a > max) return false;
+    return true;
+  });
+}
 
-        return fichasProcessadas;
+function render() {
+  const lista = visiveis();
+  const total = processos.length;
+  let soma = 0;
+  lista.forEach(({ p }) => {
+    const v = parseFloat((p.d.valor || '').replace(/\./g, '').replace(',', '.'));
+    if (!isNaN(v)) soma += v;
+  });
+  const filtrado = $('filtroIdade').checked;
+  $('stats').innerHTML = `<b>${lista.length}</b>${filtrado ? ' de <b>' + total + '</b>' : ''} processo(s)${filtrado ? ' na faixa de idade' : ''} · Valor total: <b>R$ ${soma.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</b>`;
+
+  if (!lista.length) {
+    $('lista').innerHTML = '<div class="vazio">Nenhum processo nessa faixa de idade.</div>';
+    return;
+  }
+
+  $('lista').innerHTML = lista.map(({ p, i }, pos) => {
+    const d = p.d;
+    const msgs = montarMsgs(p);
+    const fones = d.fones.length ? d.fones.join(' | ') : 'Não consta';
+    const idade = idadeDe(d.nascimento);
+    const info = [
+      d.cpf ? `<b>CPF:</b> ${esc(d.cpf)}` : '',
+      idade !== null ? `<b>Idade:</b> ${idade} anos` : '',
+      d.nascimento ? `<b>Nasc:</b> ${esc(d.nascimento)}` : '',
+      d.renda ? `<b>Renda:</b> ${esc(d.renda)}` : '',
+      `<b>Contatos:</b> ${esc(fones)}`,
+      d.mov ? `<b>Últ. mov. ${esc(d.movData)}:</b> ${esc(d.mov)}` : ''
+    ].filter(Boolean).join('<br>');
+    return `
+<details class="proc" data-i="${i}">
+  <summary>
+    <span class="badge">${pos + 1}</span>
+    <span class="badge proc">${esc(d.processo || 'S/N')}</span>
+    <span class="nome">${esc((d.nome || '[SEM NOME]').trim())}</span>
+    <span class="badge val">${esc(p.valor || '—')}</span>
+  </summary>
+  <div class="sub">${esc(d.classe || d.capa || '')} · ${esc(d.assunto || '')} · Réu: ${esc(d.reu || '')}</div>
+  <div class="body">
+    <div class="info">${info}</div>
+    <div class="fields">
+      <div class="field">
+        <label>Valor a liberar</label>
+        <input data-k="valor" value="${esc(p.valor)}">
+      </div>
+      <div class="field">
+        <label>Tipo de notícia</label>
+        <select data-k="noticia">
+          ${['decisão favorável','sentença favorável','acórdão favorável','deferimento do pedido']
+            .map(o => `<option${o === p.noticia ? ' selected' : ''}>${o}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field">
+        <label>Advogado(a)</label>
+        <input data-k="advogado" value="${esc(p.advogado)}">
+      </div>
+    </div>
+    <div class="msg-box">
+      <div class="msg-head">
+        <span>📨 Mensagem 1 — Completa</span>
+        <button class="btn copy" onclick="copiarTexto(mensagens(${i}).m1, this)">📋 Copiar</button>
+      </div>
+      <div class="msg" id="m1-${i}">${esc(msgs.m1)}</div>
+    </div>
+    <div class="msg-box">
+      <div class="msg-head">
+        <span>📨 Mensagem 2 — Curta</span>
+        <button class="btn copy" onclick="copiarTexto(mensagens(${i}).m2, this)">📋 Copiar</button>
+      </div>
+      <div class="msg" id="m2-${i}">${esc(msgs.m2)}</div>
+    </div>
+  </div>
+</details>`;
+  }).join('');
+}
+
+function mensagens(i) { return montarMsgs(processos[i]); }
+
+function atualizar(i) {
+  const msgs = montarMsgs(processos[i]);
+  const a = $('m1-' + i), b = $('m2-' + i);
+  if (a) a.textContent = msgs.m1;
+  if (b) b.textContent = msgs.m2;
+}
+
+document.getElementById('lista').addEventListener('input', e => {
+  const k = e.target.dataset.k;
+  if (!k) return;
+  const card = e.target.closest('.proc');
+  if (!card) return;
+  const i = +card.dataset.i;
+  processos[i][k] = e.target.value;
+  atualizar(i);
+});
+document.getElementById('lista').addEventListener('change', e => {
+  if (e.target.dataset.k === 'noticia') {
+    const card = e.target.closest('.proc');
+    const i = +card.dataset.i;
+    processos[i].noticia = e.target.value;
+    atualizar(i);
+  }
+});
+
+function abrirTodos(abrir) {
+  document.querySelectorAll('details.proc').forEach(d => d.open = abrir);
+}
+
+function copiarTexto(txt, btn) {
+  if (!txt) return;
+  navigator.clipboard.writeText(txt).then(() => {
+    if (btn) {
+      btn.textContent = '✅ Copiado';
+      setTimeout(() => btn.textContent = '📋 Copiar', 1500);
     }
+    const t = $('toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 1500);
+  });
+}
 
-    function formatarFichas() {
-        const texto = document.getElementById('txtInput').value;
-        const container = document.getElementById('resultadoContainer');
-        const resultadoCard = document.getElementById('resultadoCard');
-        
-        container.innerHTML = '';
+function limparNome(s) {
+  return String(s || '').replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').trim();
+}
 
-        if (!texto.trim()) {
-            alert('Por favor, cole algum texto antes de formatar.');
-            resultadoCard.style.display = 'none';
-            return;
-        }
+function fmtDoc(c) {
+  const d = String(c || '').replace(/\D/g, '');
+  if (d.length !== 11) return c || '';
+  return d.slice(0, 3) + '.' + d.slice(3, 6) + '.' + d.slice(6, 9) + '-' + d.slice(9);
+}
 
-        const fichas = processarTexto(texto);
+function fmtFone(f) {
+  const d = String(f || '').replace(/\D/g, '');
+  if (d.length === 11) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
+  if (d.length === 10) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6);
+  return f || '';
+}
 
-        if (fichas.length === 0) {
-            container.innerHTML = '<p>Nenhuma ficha corresponde à faixa de idade e telefone informados.</p>';
-            resultadoCard.style.display = 'block';
-            return;
-        }
+function fmtIdade(nasc) {
+  const m = String(nasc || '').match(/(\d{2})\/(\d{2})\/(\d{4})/);
+  if (!m) return '';
+  const idade = idadeDe(nasc);
+  return idade + ' anos (' + m[1] + '/' + m[2] + '/' + m[3] + ')';
+}
 
-        fichas.forEach((ficha, index) => {
-            const wrapper = document.createElement('div');
-            wrapper.style.marginBottom = '25px';
-            
-            const topBar = document.createElement('div');
-            topBar.style.display = 'flex';
-            topBar.style.justifyContent = 'space-between';
-            topBar.style.alignItems = 'center';
-            topBar.style.marginBottom = '5px';
-            
-            const title = document.createElement('strong');
-            title.innerText = `Ficha ${index + 1} (${ficha.nomeArquivo}) - ${ficha.nomeCliente}`;
-            title.style.color = 'var(--primary)';
+function conteudoArquivo(p, n) {
+  const d = p.d;
+  const msgs = montarMsgs(p);
+  const doc = d.cpf ? fmtDoc(d.cpf) : 'Não consta';
+  let renda = d.renda || '';
+  if (renda && !/^R\$/i.test(renda)) renda = 'R$ ' + renda;
+  const idade = fmtIdade(d.nascimento) || 'Não consta';
+  const numeros = d.fones.length ? d.fones.map(fmtFone).join(' | ') : 'Não consta';
+  return [
+    'DOC: ' + doc,
+    'RENDA: 💰  ' + (renda || 'Não consta'),
+    'IDADE: ' + idade,
+    'NÚMEROS: ' + numeros,
+    'NOME: ' + (d.nome || ''),
+    '-------------------------------------',
+    msgs.m1,
+    '=====================================',
+    msgs.m2,
+    ''
+  ].join('\r\n');
+}
 
-            const btnCopiar = document.createElement('button');
-            btnCopiar.className = 'btn-copy';
-            btnCopiar.innerText = 'Copiar Ficha';
-            btnCopiar.onclick = () => {
-                navigator.clipboard.writeText(ficha.conteudo);
-                btnCopiar.innerText = 'Copiado!';
-                setTimeout(() => btnCopiar.innerText = 'Copiar Ficha', 2000);
-            };
+const crcTabela = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
 
-            topBar.appendChild(title);
-            topBar.appendChild(btnCopiar);
+function crc32(buf) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < buf.length; i++) c = crcTabela[(c ^ buf[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
 
-            const pre = document.createElement('div');
-            pre.className = 'ficha-box';
-            pre.innerText = ficha.conteudo;
+function dataHoraZip(dt) {
+  const ano = Math.max(1980, dt.getFullYear());
+  const date = ((ano - 1980) << 9) | ((dt.getMonth() + 1) << 5) | dt.getDate();
+  const time = (dt.getHours() << 11) | (dt.getMinutes() << 5) | (dt.getSeconds() >> 1);
+  return { date, time };
+}
 
-            wrapper.appendChild(topBar);
-            wrapper.appendChild(pre);
-            container.appendChild(wrapper);
-        });
+function criarZip(arquivos) {
+  const enc = new TextEncoder();
+  const dt = dataHoraZip(new Date());
+  const partes = [];
+  const centrais = [];
+  let offset = 0;
+  arquivos.forEach(ar => {
+    const nome = enc.encode(ar.nome);
+    const dados = enc.encode(ar.conteudo);
+    const crc = crc32(dados);
+    const lh = new Uint8Array(30 + nome.length);
+    const dv = new DataView(lh.buffer);
+    dv.setUint32(0, 0x04034b50, true);
+    dv.setUint16(4, 20, true);
+    dv.setUint16(6, 0x0800, true);
+    dv.setUint16(8, 0, true);
+    dv.setUint16(10, dt.time, true);
+    dv.setUint16(12, dt.date, true);
+    dv.setUint32(14, crc, true);
+    dv.setUint32(18, dados.length, true);
+    dv.setUint32(22, dados.length, true);
+    dv.setUint16(26, nome.length, true);
+    dv.setUint16(28, 0, true);
+    lh.set(nome, 30);
+    partes.push(lh, dados);
 
-        resultadoCard.style.display = 'block';
-    }
+    const ch = new Uint8Array(46 + nome.length);
+    const cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint16(12, dt.time, true);
+    cv.setUint16(14, dt.date, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, dados.length, true);
+    cv.setUint32(24, dados.length, true);
+    cv.setUint16(28, nome.length, true);
+    cv.setUint32(42, offset, true);
+    ch.set(nome, 46);
+    centrais.push(ch);
+    offset += lh.length + dados.length;
+  });
+  const cdSize = centrais.reduce((s, c) => s + c.length, 0);
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, arquivos.length, true);
+  ev.setUint16(10, arquivos.length, true);
+  ev.setUint32(12, cdSize, true);
+  ev.setUint32(16, offset, true);
+  const todos = partes.concat(centrais, [eocd]);
+  const total = todos.reduce((s, p) => s + p.length, 0);
+  const out = new Uint8Array(total);
+  let pos = 0;
+  todos.forEach(p => { out.set(p, pos); pos += p.length; });
+  return out;
+}
 
-    async function gerarEBaixarZip() {
-        const texto = document.getElementById('txtInput').value;
-        if (!texto.trim()) {
-            alert('Por favor, cole algum texto antes de gerar o ZIP.');
-            return;
-        }
+function baixarZip() {
+  const lista = visiveis();
+  if (!lista.length) { alert('Nenhum processo para baixar (gere os processos e confira o filtro de idade)!'); return; }
+  const arquivos = [];
+  const indice = ['MENSAGENS - RELATORIO JURITEAM', '=========================================', ''];
+  lista.forEach(({ p }, k) => {
+    const n = String(k + 1).padStart(3, '0');
+    const nomeCliente = limparNome(p.d.nome) || 'SEM_NOME';
+    const numProc = limparNome(p.d.processo) || 'S_N';
+    arquivos.push({
+      nome: `Mensagens/${n} - ${nomeCliente} - ${numProc}.txt`,
+      conteudo: conteudoArquivo(p, k + 1)
+    });
+    indice.push(`${n} - ${p.d.processo || 'S/N'} - ${p.d.nome || ''} - ${p.valor || ''}`);
+  });
+  arquivos.unshift({ nome: 'Mensagens/00 - INDICE.txt', conteudo: indice.join('\r\n') + '\r\n' });
+  const zip = criarZip(arquivos);
+  const blob = new Blob([zip], { type: 'application/zip' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'Mensagens_Juriteam.zip';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  toast('ZIP gerado com ' + lista.length + ' arquivo(s)!');
+}
 
-        const fichas = processarTexto(texto);
-        if (fichas.length === 0) {
-            alert('Nenhuma ficha corresponde à faixa de idade informada.');
-            return;
-        }
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
 
-        const zip = new JSZip();
-
-        fichas.forEach(ficha => {
-            zip.file(ficha.nomeArquivo, ficha.conteudo);
-        });
-
-        try {
-            const content = await zip.generateAsync({ type: "blob" });
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(content);
-            link.download = "fichas_por_idade.zip";
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-        } catch (error) {
-            alert('Erro ao gerar o arquivo ZIP: ' + error);
-        }
-    }
+$('ficha').addEventListener('paste', () => setTimeout(gerar, 50));
 </script>
-
 </body>
 </html>
